@@ -32,7 +32,7 @@ Pas de libgphoto2 : l'application parle directement le protocole **PTP**
 
 | Marque              | Visée en direct | Déclenchement                          | État |
 |---------------------|-----------------|----------------------------------------|------|
-| Canon EOS (reflex, R) | oui (`GetViewFinderData`) | `RemoteReleaseOn/Off` avec AF, repli sans AF | testé sur simulateur |
+| Canon EOS (reflex, R) | oui (`GetViewFinderData`) | `RemoteReleaseOn/Off` avec AF (repli sans AF), `RemoteRelease` sur les EOS d'avant 2010 (1000D, 450D, 40D…) | testé sur simulateur (dont profil 1000D) |
 | Nikon D / Z         | oui (`StartLiveView` / `GetLiveViewImg`) | `InitiateCaptureRecInMedia` ou `Capture` | testé sur simulateur |
 | Autres PTP (Fuji, Olympus, Panasonic, Pentax, Sony en mode PC distant…) | non → aperçu par la tablette (mode hybride automatique) | `InitiateCapture` standard | dépend du boîtier |
 
@@ -86,6 +86,44 @@ micro-USB 2.0 OTG, livrée sous Android 7.0 (mise à jour officielle jusqu'à 8.
   (balayer depuis le bord pour la faire réapparaître).
 - **Mode borne** : *Paramètres → Écran de verrouillage et sécurité → Autres
   paramètres de sécurité → Épingler les fenêtres*.
+
+## Canon EOS 1000D
+
+Boîtier de référence du projet (DIGIC III, 2008, USB mini-B). Il passe par le
+pilote Canon EOS, avec ce qui est propre à cette génération :
+
+- **Déclenchement** par l'ancienne commande `RemoteRelease` (le 1000D n'a pas
+  `RemoteReleaseOn/Off` des EOS récents), avec un nouvel essai si le boîtier
+  répond « occupé ».
+- **Visée en direct** relancée automatiquement si le boîtier la coupe après une prise.
+- **Maintien en éveil** toutes les 20 s entre deux invités (`KeepDeviceOn`).
+
+### Réglages à faire sur l'appareil
+
+1. **Molette sur P, Av, Tv ou M** : la visée en direct (et donc l'aperçu dans
+   pibooth) n'est pas disponible dans les modes automatiques (carré vert, portrait…).
+2. **Activer la visée en direct** : *Menu → onglet outils jaune n° 2 →
+   Fonctions Live View → Prise de vue avec Live View : Activée*. Sans ce
+   réglage, pas d'aperçu : pibooth affiche le compte à rebours sans image
+   (ou passez en mode caméra « Hybride » pour utiliser la caméra de la tablette en aperçu).
+3. **Arrêt auto : Désactivé** (*Menu → outils jaune n° 1*).
+4. **Qualité JPEG** (L fine ou M) : le RAW seul est refusé ; le RAW+JPEG
+   fonctionne mais ralentit le transfert (seul le JPEG est téléchargé).
+5. **Mise au point** : en intérieur sombre, l'AF peut ne pas accrocher et le
+   boîtier ne déclenche alors pas (« Aucune photo reçue »). Faire la mise au
+   point une fois sur l'emplacement des invités puis passer l'objectif en **MF**.
+6. **Carte SD présente** (l'option « Canon : prise de vue en RAM » n'est pas
+   garantie sur ce modèle ancien : la laisser désactivée).
+7. Flash intégré possible en mode P ; pour un éclairage régulier, préférer
+   une lumière continue.
+
+### Branchement et alimentation
+
+- Câble : **OTG micro-USB (mâle) → USB-A (femelle)** côté tablette, puis le
+  câble **USB-A → mini-USB** fourni avec le 1000D (ou un câble direct micro-USB
+  OTG → mini-USB).
+- La batterie LP-E5 tient peu en visée continue : pour une soirée, utiliser
+  l'**adaptateur secteur ACK-E5** (ou un coupleur DR-E5).
 
 ## Impression
 

@@ -54,6 +54,24 @@ public final class DslrCamera implements BoothCamera {
     private volatile PreviewSink sink;
     private volatile boolean closed = false;
     private int consecutiveErrors = 0;
+    /** Maintien en éveil du boîtier quand la visée est arrêtée (attente entre deux invités). */
+    private static final long KEEP_ALIVE_MS = 20_000;
+    private final Runnable keepAliveTick = new Runnable() {
+        @Override
+        public void run() {
+            if (closed) return;
+            if (!previewRunning && driver != null) {
+                usbThread.execute(() -> {
+                    try {
+                        if (!closed && !previewRunning) driver.keepAlive();
+                    } catch (Exception e) {
+                        Log.w(TAG, "Maintien en éveil : " + e.getMessage());
+                    }
+                });
+            }
+            main.postDelayed(this, KEEP_ALIVE_MS);
+        }
+    };
 
     private DslrCamera(PtpDriver.Options options, boolean deleteAfterDownload,
                        int previewRotation, boolean previewFlip, boolean modestDevice) {
@@ -80,7 +98,10 @@ public final class DslrCamera implements BoothCamera {
                 cam.driver.init(options);
                 cam.name = cam.driver.getDescription();
                 Log.i(TAG, "Appareil connecté : " + cam.name + ", live view : " + cam.driver.supportsLiveView());
-                cam.main.post(() -> callback.onOpened(cam));
+                cam.main.post(() -> {
+                    callback.onOpened(cam);
+                    cam.main.postDelayed(cam.keepAliveTick, KEEP_ALIVE_MS);
+                });
             } catch (Exception e) {
                 Log.e(TAG, "Ouverture impossible", e);
                 cam.closeNow();
@@ -213,6 +234,7 @@ public final class DslrCamera implements BoothCamera {
         if (closed) return;
         closed = true;
         previewRunning = false;
+        main.removeCallbacks(keepAliveTick);
         usbThread.execute(this::closeNow);
         usbThread.shutdown();
     }

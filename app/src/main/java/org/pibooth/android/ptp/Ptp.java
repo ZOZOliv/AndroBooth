@@ -64,6 +64,7 @@ public final class Ptp {
     public static final int OC_CANON_EOS_GET_EVENT = 0x9116;
     public static final int OC_CANON_EOS_TRANSFER_COMPLETE = 0x9117;
     public static final int OC_CANON_EOS_PC_HDD_CAPACITY = 0x911A;
+    public static final int OC_CANON_EOS_KEEP_DEVICE_ON = 0x911D;
     public static final int OC_CANON_EOS_REMOTE_RELEASE_ON = 0x9128;
     public static final int OC_CANON_EOS_REMOTE_RELEASE_OFF = 0x9129;
     public static final int OC_CANON_EOS_GET_VIEWFINDER_DATA = 0x9153;

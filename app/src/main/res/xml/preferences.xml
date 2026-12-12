@@ -95,6 +95,13 @@
             app:useSimpleSummaryProvider="true" />
         <ListPreference
             app:defaultValue="auto"
+            app:entries="@array/dpi_entries"
+            app:entryValues="@array/dpi_values"
+            app:key="picture_dpi"
+            app:title="@string/pref_dpi"
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            app:defaultValue="auto"
             app:entries="@array/orientation_entries"
             app:entryValues="@array/orientation_values"
             app:key="picture_orientation"

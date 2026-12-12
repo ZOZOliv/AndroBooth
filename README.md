@@ -46,13 +46,46 @@ Pas de libgphoto2 : l'application parle directement le protocole **PTP**
 
 ### Matériel
 
-- Une tablette Android 8.0+ avec **USB OTG** (mode hôte).
+- Une tablette Android 7.0+ avec **USB OTG** (mode hôte).
 - Un câble ou adaptateur OTG vers le câble USB du boîtier.
 - Pour une soirée entière : un **hub USB-C alimenté / adaptateur OTG avec charge**,
   sinon la tablette se décharge (et certains boîtiers tirent du courant).
 - Régler l'appareil en mode **PTP** (et non MTP / stockage de masse) s'il le
   propose ; Sony : « PC distant ». Désactiver la mise en veille automatique du boîtier.
 - Mettre l'objectif en AF (ou désactiver l'option autofocus si la mise au point échoue en faible lumière).
+
+## Galaxy Tab A 10.1 (SM-T580)
+
+Tablette de référence du projet : Exynos 7870, 2 Go de RAM, écran 1920×1200,
+micro-USB 2.0 OTG, livrée sous Android 7.0 (mise à jour officielle jusqu'à 8.1).
+
+- **Android 7.0 supporté** (`minSdk 24`), avec une icône de lanceur dédiée
+  (les icônes adaptatives n'existent qu'à partir d'Android 8).
+- **Mémoire** : réglage *Photo → Résolution du montage* sur « Automatique »
+  par défaut, qui choisit **300 dpi** (1200×1800, largement suffisant pour un
+  tirage 10×15) sur cette tablette au lieu des 600 dpi de pibooth ; les prises
+  sont décodées en conséquence et la largeur des bordures est mise à l'échelle.
+  Avant Android 8, les images sont comptées dans la mémoire Java de l'appli :
+  un montage 600 dpi avec 4 prises risquerait le manque de mémoire.
+- **Visée du reflex** allégée (≈15 images/s, décodage RGB 565 sous-échantillonné)
+  pour ménager l'Exynos 7870.
+- **Appli Samsung « MTP Host »** : au branchement d'un appareil photo, Android
+  peut ouvrir cette appli système, qui s'empare du boîtier. pibooth réessaie
+  plusieurs fois de prendre la main ; si l'erreur « Interface USB déjà utilisée »
+  persiste : *Paramètres → Applications → ⋮ → Afficher les applis système →
+  MTP Host → Désactiver*, puis rebrancher le boîtier. Cocher « Utiliser par
+  défaut pour ce périphérique USB » quand Android propose pibooth.
+- **Alimentation** : le port micro-USB ne charge pas pendant l'OTG. Prévoir un
+  câble OTG en Y avec alimentation (le support dépend de la tablette : à tester)
+  ou une batterie pleine (compter quelques heures de borne). Utiliser un câble
+  OTG micro-USB (mâle) → USB-A (femelle), puis le câble d'origine du boîtier.
+- **Caméras intégrées** : avant 2 Mpx, arrière 8 Mpx. En mode « tablette » ou
+  « hybride », l'aperçu frontal est de qualité modeste ; pour de belles photos,
+  utiliser le reflex.
+- **Écran** : 16:10, orientation paysage forcée, barre de navigation masquée
+  (balayer depuis le bord pour la faire réapparaître).
+- **Mode borne** : *Paramètres → Écran de verrouillage et sécurité → Autres
+  paramètres de sécurité → Épingler les fenêtres*.
 
 ## Impression
 

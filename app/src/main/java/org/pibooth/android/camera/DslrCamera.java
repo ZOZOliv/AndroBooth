@@ -29,7 +29,10 @@ import java.util.concurrent.Executors;
 public final class DslrCamera implements BoothCamera {
 
     private static final String TAG = "DslrCamera";
-    private static final long FRAME_INTERVAL_MS = 40; // ~25 i/s max
+    /** Intervalle mini entre deux images de visée : ~25 i/s, ou ~15 i/s sur tablette modeste. */
+    private final long frameIntervalMs;
+    /** Plus grand côté des images de visée décodées. */
+    private final int previewMaxDim;
 
     private final ExecutorService usbThread = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "ptp-usb");
@@ -53,7 +56,9 @@ public final class DslrCamera implements BoothCamera {
     private int consecutiveErrors = 0;
 
     private DslrCamera(PtpDriver.Options options, boolean deleteAfterDownload,
-                       int previewRotation, boolean previewFlip) {
+                       int previewRotation, boolean previewFlip, boolean modestDevice) {
+        this.frameIntervalMs = modestDevice ? 66 : 40;
+        this.previewMaxDim = modestDevice ? 1024 : 1600;
         this.options = options;
         this.deleteAfterDownload = deleteAfterDownload;
         this.previewRotation = previewRotation;
@@ -63,8 +68,9 @@ public final class DslrCamera implements BoothCamera {
     /** Ouvre l'appareil (la permission USB doit avoir été obtenue). */
     public static void open(UsbManager manager, UsbDevice device, PtpDriver.Options options,
                             boolean deleteAfterDownload, int previewRotation, boolean previewFlip,
-                            OpenCallback callback) {
-        DslrCamera cam = new DslrCamera(options, deleteAfterDownload, previewRotation, previewFlip);
+                            boolean modestDevice, OpenCallback callback) {
+        DslrCamera cam = new DslrCamera(options, deleteAfterDownload, previewRotation, previewFlip,
+                modestDevice);
         cam.usbThread.execute(() -> {
             try {
                 cam.connection = PtpConnection.open(manager, device);
@@ -126,7 +132,7 @@ public final class DslrCamera implements BoothCamera {
             byte[] jpeg = driver.getLiveViewFrame();
             consecutiveErrors = 0;
             if (jpeg != null) {
-                Bitmap frame = BitmapFactory.decodeByteArray(jpeg, 0, jpeg.length);
+                Bitmap frame = decodePreview(jpeg);
                 if (frame != null) {
                     Bitmap shown = transform(frame);
                     PreviewSink s = sink;
@@ -142,9 +148,22 @@ public final class DslrCamera implements BoothCamera {
                 return;
             }
         }
-        long wait = FRAME_INTERVAL_MS - (SystemClock.elapsedRealtime() - start);
+        long wait = frameIntervalMs - (SystemClock.elapsedRealtime() - start);
         if (wait > 0) SystemClock.sleep(wait);
         if (previewRunning && !closed) usbThread.execute(this::previewStep);
+    }
+
+    /** Décodage léger (RGB_565, sous-échantillonné) : moins de mémoire et de GC par image. */
+    private Bitmap decodePreview(byte[] jpeg) {
+        BitmapFactory.Options o = new BitmapFactory.Options();
+        o.inJustDecodeBounds = true;
+        BitmapFactory.decodeByteArray(jpeg, 0, jpeg.length, o);
+        int sample = 1;
+        while (Math.max(o.outWidth, o.outHeight) / (sample * 2) >= previewMaxDim) sample *= 2;
+        o.inJustDecodeBounds = false;
+        o.inSampleSize = sample;
+        o.inPreferredConfig = Bitmap.Config.RGB_565;
+        return BitmapFactory.decodeByteArray(jpeg, 0, jpeg.length, o);
     }
 
     private Bitmap transform(Bitmap src) {

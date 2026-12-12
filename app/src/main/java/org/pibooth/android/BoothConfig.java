@@ -1,8 +1,10 @@
 package org.pibooth.android;
 
+import android.app.ActivityManager;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Color;
+import android.os.Build;
 import android.text.TextUtils;
 
 import androidx.preference.PreferenceManager;
@@ -18,10 +20,31 @@ import java.util.List;
 public final class BoothConfig {
 
     private final SharedPreferences prefs;
+    private final boolean modestDevice;
 
     public BoothConfig(Context context) {
         PreferenceManager.setDefaultValues(context, R.xml.preferences, false);
         this.prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        this.modestDevice = isModestDevice(context);
+    }
+
+    /**
+     * Tablette modeste (ex. Galaxy Tab A 10.1 SM-T580 : 2 Go de RAM, Android 7) :
+     * avant Android 8 les images sont comptées dans le tas Java, et avec moins
+     * de 3 Go de RAM un montage 600 dpi (2400×3600) plus les prises sature la mémoire.
+     */
+    private static boolean isModestDevice(Context context) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return true;
+        ActivityManager am = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
+        if (am == null) return false;
+        if (am.isLowRamDevice()) return true;
+        ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
+        am.getMemoryInfo(mi);
+        return mi.totalMem < 3L * 1024 * 1024 * 1024;
+    }
+
+    public boolean isModestDevice() {
+        return modestDevice;
     }
 
     public SharedPreferences prefs() {
@@ -118,8 +141,23 @@ public final class BoothConfig {
         return prefs.getBoolean("picture_captures_cropping", false);
     }
 
+    /** Marge réglée en pixels à 600 dpi (comme pibooth), ramenée à la résolution du montage. */
     public int marginThick() {
-        return getInt("picture_margin_thick", 100);
+        return getInt("picture_margin_thick", 100) * pictureDpi() / 600;
+    }
+
+    /** Résolution du montage 10×15 : « auto » = 300 dpi sur tablette modeste, 600 sinon. */
+    public int pictureDpi() {
+        String v = getString("picture_dpi", "auto");
+        if ("auto".equals(v)) return modestDevice ? 300 : 600;
+        int dpi = parseInt(v, 600);
+        return dpi == 300 ? 300 : 600;
+    }
+
+    /** Taille max (pixels, plus grand côté) d'une prise décodée. */
+    public int captureMaxDim(int captureCount) {
+        int base = pictureDpi() == 300 ? 1800 : 3000;
+        return captureCount == 1 ? base : base * 2 / 3;
     }
 
     public String footerText1() {

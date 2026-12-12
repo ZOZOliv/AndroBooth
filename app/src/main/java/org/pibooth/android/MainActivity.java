@@ -298,7 +298,7 @@ public class MainActivity extends AppCompatActivity {
         opts.autofocus = config.autofocus();
         opts.canonCaptureToHost = config.canonCaptureToHost();
         DslrCamera.open(usbManager, device, opts, config.deleteInternalMemory(), config.rotation(),
-                config.previewFlip(), new BoothCamera.OpenCallback() {
+                config.previewFlip(), config.isModestDevice(), new BoothCamera.OpenCallback() {
                     @Override
                     public void onOpened(BoothCamera cam) {
                         cameraOpening = false;
@@ -670,7 +670,7 @@ public class MainActivity extends AppCompatActivity {
         rawCaptures.add(capture.jpeg);
         int index = rawCaptures.size() - 1;
         String effect = config.captureEffect();
-        int maxDim = captureNbr == 1 ? 3000 : 2000;
+        int maxDim = config.captureMaxDim(captureNbr);
         int rotation = (camera instanceof DslrCamera || camera instanceof HybridCamera) ? config.rotation() : 0;
         boolean flip = config.flip();
         // Décodage en arrière-plan pendant que la séquence continue
@@ -728,13 +728,14 @@ public class MainActivity extends AppCompatActivity {
 
     /** Montage final (pibooth_setup_picture_factory). */
     private Bitmap buildPicture(List<Bitmap> imgs, String date) throws Exception {
-        PictureFactory factory = PictureFactory.create(imgs, config.orientation(), 600);
+        PictureFactory factory = PictureFactory.create(imgs, config.orientation(), config.pictureDpi());
         factory.setMargin(config.marginThick());
         factory.setCropping(config.capturesCropping());
         factory.setBackgroundColor(config.pictureBackgroundColor());
-        Bitmap bg = ImageUtils.loadUri(this, config.pictureBackgroundImage(), 3600);
+        int pageMax = 6 * config.pictureDpi();
+        Bitmap bg = ImageUtils.loadUri(this, config.pictureBackgroundImage(), pageMax);
         if (bg != null) factory.setBackgroundImage(bg);
-        Bitmap overlay = ImageUtils.loadUri(this, config.pictureOverlay(), 3600);
+        Bitmap overlay = ImageUtils.loadUri(this, config.pictureOverlay(), pageMax);
         if (overlay != null) factory.setOverlay(overlay);
 
         String t1 = formatFooter(config.footerText1(), date);

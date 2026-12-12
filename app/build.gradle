@@ -8,7 +8,8 @@ android {
 
     defaultConfig {
         applicationId 'org.pibooth.android'
-        minSdk 26
+        // 24 = Android 7.0 : version d'origine de la Galaxy Tab A 10.1 (SM-T580)
+        minSdk 24
         targetSdk 34
         versionCode 1
         versionName '0.1.0'

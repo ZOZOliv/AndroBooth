@@ -68,7 +68,7 @@
     <string name="pref_orientation">Orientation</string>
     <string name="pref_effect">Effet sur les prises</string>
     <string name="pref_cropping">Recadrer les prises</string>
-    <string name="pref_margin">Largeur des bordures (px à 600 dpi)</string>
+    <string name="pref_margin">Largeur des bordures (px à 600 dpi, mise à l\'échelle)</string>
     <string name="pref_footer1">Titre ({date}, {count} acceptés)</string>
     <string name="pref_footer2">Sous-titre</string>
     <string name="pref_footer_font1">Police du titre</string>
@@ -104,6 +104,10 @@
     <string name="pref_controls">Boutons</string>
     <string name="pref_controls_summary">Écran tactile, ou clavier et télécommandes USB/Bluetooth. Photo : Espace, Entrée, Vol+, ←, télécommande selfie Bluetooth. Impression : P, Vol−, →. Réglages : Échap ou appui long sur l\'engrenage.</string>
 
+    <string name="pref_dpi">Résolution du montage</string>
+    <string name="dpi_auto">Automatique (300 dpi sur tablette modeste, sinon 600)</string>
+    <string name="dpi_300">300 dpi (1200×1800, léger)</string>
+    <string name="dpi_600">600 dpi (2400×3600, comme pibooth)</string>
     <string name="orientation_auto">Automatique</string>
     <string name="orientation_portrait">Portrait</string>
     <string name="orientation_landscape">Paysage</string>

@@ -73,7 +73,7 @@
     <string name="pref_orientation">Orientation</string>
     <string name="pref_effect">Capture effect</string>
     <string name="pref_cropping">Crop captures</string>
-    <string name="pref_margin">Borders width (px at 600 dpi)</string>
+    <string name="pref_margin">Borders width (px at 600 dpi, scaled)</string>
     <string name="pref_footer1">Title ({date}, {count} accepted)</string>
     <string name="pref_footer2">Sub-title</string>
     <string name="pref_footer_font1">Title font</string>
@@ -109,6 +109,10 @@
     <string name="pref_controls">Buttons</string>
     <string name="pref_controls_summary">Touch screen, or USB/Bluetooth keyboard and remotes. Capture: Space, Enter, Vol+, ← , Bluetooth selfie remote. Print: P, Vol−, →. Settings: Esc or long press on the gear.</string>
 
+    <string name="pref_dpi">Picture resolution</string>
+    <string name="dpi_auto">Automatic (300 dpi on modest tablets, else 600)</string>
+    <string name="dpi_300">300 dpi (1200×1800, light)</string>
+    <string name="dpi_600">600 dpi (2400×3600, like pibooth)</string>
     <string name="orientation_auto">Automatic</string>
     <string name="orientation_portrait">Portrait</string>
     <string name="orientation_landscape">Landscape</string>

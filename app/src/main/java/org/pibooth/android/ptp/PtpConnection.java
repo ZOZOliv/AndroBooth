@@ -114,10 +114,18 @@ public final class PtpConnection implements Closeable {
         if (conn == null) {
             throw new PtpException("Impossible d'ouvrir le périphérique USB (permission ?)");
         }
-        // force = true : détache un éventuel pilote noyau / MTP qui tiendrait l'interface
-        if (!conn.claimInterface(intf, true)) {
+        // force = true : détache un éventuel pilote noyau / MTP qui tiendrait l'interface.
+        // Sur les Samsung (ex. SM-T580), l'appli système « MTP Host » s'empare de
+        // l'appareil au branchement et le relâche au bout d'un moment : on réessaie.
+        boolean claimed = false;
+        for (int attempt = 0; attempt < 5 && !claimed; attempt++) {
+            claimed = conn.claimInterface(intf, true);
+            if (!claimed) SystemClock.sleep(600);
+        }
+        if (!claimed) {
             conn.close();
-            throw new PtpException("Interface USB déjà utilisée par une autre application");
+            throw new PtpException("Interface USB déjà utilisée par une autre application "
+                    + "(sur Samsung, désactivez l'appli système « MTP Host »)");
         }
         return new PtpConnection(device, conn, intf, in, out, evt);
     }
